@@ -39,8 +39,8 @@ pipeline {
         }
 
         stage('Run Tests') {
-            catchError(buildResult: 'SUCCESS', stageResult: 'UNSTABLE') {
-                steps {
+            steps {
+                catchError(buildResult: 'SUCCESS', stageResult: 'UNSTABLE') {
                     bat """
                         mvn clean test -Dbrowser=${params.BROWSER} -Dheadless=${params.HEADLESS} -Dlanguage=${params.LANGUAGE} -Dplatform=${params.PLATFORM} -DtestedEnv=${params.ENVIRONMENT} -Dcucumber.filter.tags="${params.CUCUMBER_TAGS}"
                     """
@@ -66,12 +66,12 @@ pipeline {
     post {
         always {
             allure([
-                includeProperties: true,
-                jdk: '',
-                properties: [],
-                reportBuildPolicy: 'ALWAYS',
-                results: [[path: 'target/allure-results']]
-            ])
+                    includeProperties: true,
+                    jdk: '',
+                    properties: [],
+                    reportBuildPolicy: 'ALWAYS',
+                    results: [[path: 'target/allure-results']]
+                ])
         }
     }
 }
