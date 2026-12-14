@@ -1,3 +1,4 @@
+@smoke
 Feature: Login Orange Feature
 
   Background: Open login page
