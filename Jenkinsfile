@@ -34,7 +34,7 @@ pipeline {
 
         stage('Build & Compile') {
             steps {
-                bat "mvn clean test-compile"
+                bat "mvn clean compile"
             }
         }
 
@@ -42,23 +42,23 @@ pipeline {
             steps {
                 catchError(buildResult: 'SUCCESS', stageResult: 'UNSTABLE') {
                     bat """
-                        mvn clean test -Dbrowser=${params.BROWSER} -Dheadless=${params.HEADLESS} -Dlanguage=${params.LANGUAGE} -Dplatform=${params.PLATFORM} -DtestedEnv=${params.ENVIRONMENT} -Dcucumber.filter.tags="${params.CUCUMBER_TAGS}"
+                        mvn test -Dbrowser=${params.BROWSER} -Dheadless=${params.HEADLESS} -Dlanguage=${params.LANGUAGE} -Dplatform=${params.PLATFORM} -DtestedEnv=${params.ENVIRONMENT} -Dcucumber.filter.tags="${params.CUCUMBER_TAGS}"
                     """
                 }
             }
         }
 
         stage('Rerun Failed Tests') {
-            when {
-                expression {
-                    return fileExists('target/rerun.txt') && readFile('target/rerun.txt').trim().length() > 0
-                }
-            }
-
             steps {
-                bat """
-                    mvn test -Dbrowser=${params.BROWSER} -Dheadless=${params.HEADLESS} -Dlanguage=${params.LANGUAGE} -Dplatform=${params.PLATFORM} -DtestedEnv=${params.ENVIRONMENT} -Dcucumber.features="@target/rerun.txt"
-                """
+                script {
+                    def rerun = readFile('target/rerun.txt').trim()
+
+                    if (fileExists('target/rerun.txt') && rerun.length() > 0) {
+                        bat """
+                            mvn test -Dbrowser=${params.BROWSER} -Dheadless=${params.HEADLESS} -Dlanguage=${params.LANGUAGE} -Dplatform=${params.PLATFORM} -DtestedEnv=${params.ENVIRONMENT} -Dcucumber.features="@target/rerun.txt"
+                        """
+                    }
+                }
             }
         }
     }
