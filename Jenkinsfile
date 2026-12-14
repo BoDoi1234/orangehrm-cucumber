@@ -56,7 +56,7 @@ pipeline {
 
                     if (fileExists('target/rerun.txt') && rerun.length() > 0) {
                         bat """
-                            mvn test -Dbrowser=${params.BROWSER} -Dheadless=${params.HEADLESS} -Dlanguage=${params.LANGUAGE} -Dplatform=${params.PLATFORM} -DtestedEnv=${params.ENVIRONMENT} -Dcucumber.features='${rerun}'
+                            mvn test -Dbrowser=${params.BROWSER} -Dheadless=${params.HEADLESS} -Dlanguage=${params.LANGUAGE} -Dplatform=${params.PLATFORM} -DtestedEnv=${params.ENVIRONMENT} -Dcucumber.features="${rerun}"
                         """
                     }
                 }
