@@ -144,6 +144,10 @@
                 <artifactId>maven-surefire-plugin</artifactId>
                 <version>3.6.1</version>
                 <configuration>
+                    <includeJUnit5Engines>
+                        <includeJUnit5Engine>junit-platform-suite</includeJUnit5Engine>
+                    </includeJUnit5Engines>
+
                     <properties>
                         <!-- Work around. Surefire does not include enough
                              information to disambiguate between different
