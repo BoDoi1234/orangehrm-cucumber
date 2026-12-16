@@ -1,6 +1,7 @@
 package orangehrm;
 
 import io.cucumber.java.After;
+import io.cucumber.java.AfterStep;
 import io.cucumber.java.Before;
 import io.cucumber.java.Scenario;
 import orangehrm.utils.DriverUtils;
@@ -25,6 +26,11 @@ public class Hook {
     public void setUpScenario(Scenario scenario) {
         logger.info("Start test {}", scenario.getName());
         remoteWebDriver.set(driverUtils.initBrowser());
+    }
+
+    @AfterStep
+    void afterStep(Scenario scenario) {
+        attachScreenshot(scenario.getLine().toString(), scenario);
     }
 
     @After

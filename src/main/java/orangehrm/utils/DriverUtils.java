@@ -22,42 +22,8 @@ import java.util.Map;
 import static orangehrm.pages.BasePage.browserName;
 
 public class DriverUtils {
-    private final Logger logger = LogManager.getLogger(DriverUtils.class);
     public static final String downloadDir = Path.of(System.getProperty("user.dir"), "download").toString();
-
-    public RemoteWebDriver initBrowser() {
-        logger.info("Start Initial Browser");
-
-        RemoteWebDriver driver;
-        if (BasePage.runEnv.equalsIgnoreCase("docker")) {
-            try {
-                driver = new RemoteWebDriver(new URL("http://localhost:4444/wd/hub"), browserName.equals("chrome") ? createChromeOptions() : browserName.equals("firefox") ? createFirefoxOptions() : createEdgeOptions());
-            } catch (MalformedURLException e) {
-                throw new RuntimeException(e);
-            }
-        } else {
-            switch (browserName) {
-                case "chrome":
-                    ChromeOptions options = createChromeOptions();
-                    driver = new ChromeDriver(options);
-                    break;
-
-                case "firefox":
-                    driver = new FirefoxDriver();
-                    break;
-
-                case "edge":
-                    driver = new EdgeDriver();
-                    break;
-
-                default:
-                    throw new RuntimeException(String.format("Unsupported browser: %s. Allow ['chrome', 'firefox', 'edge']", browserName));
-            }
-        }
-
-        logger.info("Initial Browser {} {}", browserName, "...");
-        return driver;
-    }
+    private final Logger logger = LogManager.getLogger(DriverUtils.class);
 
     private static @NonNull ChromeOptions createChromeOptions() {
         ChromeOptions options = new ChromeOptions();
@@ -117,6 +83,40 @@ public class DriverUtils {
         options.setCapability("acceptInsecureCerts", true);
         options.setCapability("se:downloadsEnabled", true);
         return options;
+    }
+
+    public RemoteWebDriver initBrowser() {
+        logger.info("Start Initial Browser");
+
+        RemoteWebDriver driver;
+        if (BasePage.runEnv.equalsIgnoreCase("docker")) {
+            try {
+                driver = new RemoteWebDriver(new URL("http://localhost:8085"), browserName.equals("chrome") ? createChromeOptions() : browserName.equals("firefox") ? createFirefoxOptions() : createEdgeOptions());
+            } catch (MalformedURLException e) {
+                throw new RuntimeException(e);
+            }
+        } else {
+            switch (browserName) {
+                case "chrome":
+                    ChromeOptions options = createChromeOptions();
+                    driver = new ChromeDriver(options);
+                    break;
+
+                case "firefox":
+                    driver = new FirefoxDriver();
+                    break;
+
+                case "edge":
+                    driver = new EdgeDriver();
+                    break;
+
+                default:
+                    throw new RuntimeException(String.format("Unsupported browser: %s. Allow ['chrome', 'firefox', 'edge']", browserName));
+            }
+        }
+
+        logger.info("Initial Browser {} {}", browserName, "...");
+        return driver;
     }
 
     public void quitBrowser(WebDriver driver) {

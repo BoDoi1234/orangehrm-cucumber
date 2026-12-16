@@ -4,6 +4,7 @@ Feature: Login Orange Feature
   Background: Open login page
     Given the user opens "url.orange"
 
+  @login
   Scenario: Login successfully
     When the user inputs "Admin" into "username field" on login page
     And the user inputs "admin123" into "password field" on login page
