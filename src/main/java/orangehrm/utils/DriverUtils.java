@@ -1,9 +1,13 @@
 package orangehrm.utils;
 
+import io.appium.java_client.android.AndroidDriver;
+import io.appium.java_client.ios.IOSDriver;
+import io.appium.java_client.remote.options.BaseOptions;
 import orangehrm.pages.BasePage;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.jspecify.annotations.NonNull;
+import org.openqa.selenium.Capabilities;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.chrome.ChromeOptions;
@@ -85,10 +89,10 @@ public class DriverUtils {
         return options;
     }
 
-    public RemoteWebDriver initBrowser() {
+    public WebDriver initBrowser() {
         logger.info("Start Initial Browser");
 
-        RemoteWebDriver driver;
+        WebDriver driver;
         if (BasePage.runEnv.equalsIgnoreCase("docker")) {
             try {
                 driver = new RemoteWebDriver(new URL("http://localhost:8085"), browserName.equals("chrome") ? createChromeOptions() : browserName.equals("firefox") ? createFirefoxOptions() : createEdgeOptions());
@@ -119,10 +123,52 @@ public class DriverUtils {
         return driver;
     }
 
+    public WebDriver initAndroidChromeDriver(String deviceName, String deviceUdid, String platformVersion) {
+        Capabilities options = new BaseOptions()
+                .amend("platformName", "Android")
+                .amend("appium:automationName", "UiAutomator2")
+                .amend("appium:deviceName", deviceName)
+                .amend("appium:udid", deviceUdid)
+                .amend("appium:platformVersion", platformVersion)
+                .amend("appium:browserName", "chrome")
+                .amend("appium:noReset", false)
+                .amend("appium:fullReset", false)
+                .amend("appium:newCommandTimeout", 600)
+                .amend("appium:nativeWebScreenshot", true);
+
+        try {
+            return new AndroidDriver(new URL("http://127.0.0.1:4723"), options);
+        } catch (MalformedURLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public WebDriver initIosSafariDriver(String deviceName, String deviceUdid, String platformVersion) {
+        Capabilities options = new BaseOptions()
+                .amend("platformName", "IOS")
+                .amend("appium:automationName", "XCUITest")
+                .amend("appium:deviceName", deviceName)
+                .amend("appium:udid", deviceUdid)
+                .amend("appium:platformVersion", platformVersion)
+                .amend("appium:browserName", "safari")
+                .amend("appium:noReset", false)
+                .amend("appium:fullReset", false)
+                .amend("appium:newCommandTimeout", 600)
+                .amend("appium:nativeWebScreenshot", true);
+
+        try {
+            return new IOSDriver(new URL("http://127.0.0.1:4723"), options);
+        } catch (MalformedURLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
     public void quitBrowser(WebDriver driver) {
         if (driver != null) {
             logger.info("End Session: {}\n", driver.getWindowHandle());
             driver.quit();
         }
     }
+
+
 }

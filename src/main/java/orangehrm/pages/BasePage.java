@@ -1,5 +1,7 @@
 package orangehrm.pages;
 
+import io.appium.java_client.android.AndroidDriver;
+import io.appium.java_client.ios.IOSDriver;
 import io.cucumber.core.exception.CucumberException;
 import orangehrm.enums.Directions;
 import orangehrm.locators.CommonPagesLocators;
@@ -22,6 +24,9 @@ public class BasePage extends Abstraction {
     public static final String testedLanguage = System.getProperty("language", "english");
     public static final boolean headlessMode = runEnv.equalsIgnoreCase("docker") || Boolean.parseBoolean(System.getProperty("headless", "false"));
     public static final String browserName = System.getProperty("browser", "chrome");
+    public static final String platform = System.getProperty("platform", "desktop");
+    public static final boolean platformIsAndroid = platform.toLowerCase().contains("android");
+    public static final boolean platformIsIos = platform.toLowerCase().contains("ios");
     protected final WebDriver driver;
     protected final JavascriptExecutor js;
     protected final WebDriverWait wait;
@@ -135,6 +140,10 @@ public class BasePage extends Abstraction {
         wait.until(ExpectedConditions.attributeContains(element, attributeName, expectedValue));
     }
 
+    public Float getDeviceDPR() {
+        return ((Number) js.executeScript("return window.devicePixelRatio")).floatValue();
+    }
+
     public String getCurrentUrl() {
         return driver.getCurrentUrl();
     }
@@ -186,6 +195,12 @@ public class BasePage extends Abstraction {
         WebElement element = waitForElementVisibility(locator);
         element.clear();
         element.sendKeys(text);
+
+        if (platformIsAndroid) {
+            ((AndroidDriver) driver).hideKeyboard();
+        } else if (platformIsIos) {
+            ((IOSDriver) driver).hideKeyboard();
+        }
     }
 
     @Override
@@ -208,7 +223,6 @@ public class BasePage extends Abstraction {
             throw new CucumberException("Not supported action: " + action);
         }
     }
-
 
     public void verifyExpectedPage(String pageName) {
         waitForElementVisibility(CommonPagesLocators.pageLocatorMap.get(pageName));
