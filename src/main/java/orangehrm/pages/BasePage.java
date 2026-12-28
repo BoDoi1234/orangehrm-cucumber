@@ -1,5 +1,6 @@
 package orangehrm.pages;
 
+import io.appium.java_client.AppiumBy;
 import io.appium.java_client.android.AndroidDriver;
 import io.appium.java_client.ios.IOSDriver;
 import io.cucumber.core.exception.CucumberException;
@@ -26,13 +27,15 @@ public class BasePage extends Abstraction {
     public static final String browserName = System.getProperty("browser", "chrome");
     public static final String platform = System.getProperty("platform", "desktop");
     public static final boolean platformIsAndroid = platform.toLowerCase().contains("android");
-    public static final boolean platformIsIos = platform.toLowerCase().contains("ios");
-    protected final WebDriver driver;
+    public static final boolean platformIsIOS = platform.toLowerCase().contains("ios");
+    public static final boolean platformIsAndroidNative = platform.toLowerCase().contains("android-native");
+    public static final boolean platformIsIOSNative = platform.toLowerCase().contains("ios-native");
     protected final JavascriptExecutor js;
     protected final WebDriverWait wait;
     protected final Actions actions;
+    protected final WebDriver driver;
     private final Logger logger = LogManager.getLogger(BasePage.class);
-    private final int explicitWaitDuration = 10;
+    private final int explicitWaitDuration = platformIsAndroidNative || platformIsIOSNative ? 90 : 10;
     private final By youtubeSpinner = By.xpath("//tp-yt-paper-spinner[@id=\"spinner\"][@active]");
 
     public BasePage(WebDriver driver) {
@@ -47,8 +50,14 @@ public class BasePage extends Abstraction {
     }
 
     public void openUrl(String url) {
-        driver.get(url);
-        waitForPageReady();
+        if (platformIsAndroidNative) {
+            inputTextInToTextBox(AppiumBy.xpath("//android.widget.EditText"), url);
+            click(AppiumBy.xpath("//android.widget.TextView[@text=\"Continue\"]"));
+        } else {
+            driver.get(url);
+            waitForPageReady();
+        }
+
         logger.info("Access to {}\n", url);
     }
 
@@ -196,9 +205,9 @@ public class BasePage extends Abstraction {
         element.clear();
         element.sendKeys(text);
 
-        if (platformIsAndroid) {
+        if (platformIsAndroid && driver instanceof AndroidDriver) {
             ((AndroidDriver) driver).hideKeyboard();
-        } else if (platformIsIos) {
+        } else if (platformIsIOS && driver instanceof IOSDriver) {
             ((IOSDriver) driver).hideKeyboard();
         }
     }

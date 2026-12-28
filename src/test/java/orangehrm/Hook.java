@@ -6,6 +6,7 @@ import io.cucumber.java.Before;
 import io.cucumber.java.Scenario;
 import orangehrm.pages.BasePage;
 import orangehrm.utils.DriverUtils;
+import orangehrm.utils.NativeApplication;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.openqa.selenium.WebDriver;
@@ -33,6 +34,8 @@ public class Hook {
             remoteWebDriver.set(driverUtils.initAndroidChromeDriver("emulator-5554", "emulator-5554", "17"));
         } else if (BasePage.platform.equalsIgnoreCase("ios-web")) {
             remoteWebDriver.set(driverUtils.initIosSafariDriver("emulator-5554", "emulator-5554", "17"));
+        } else if (BasePage.platform.equalsIgnoreCase("android-native")) {
+            remoteWebDriver.set(driverUtils.initAndroidNativeApp("emulator-5554", "emulator-5554", "17", NativeApplication.ORANGEHRM_APP_PACKAGE, NativeApplication.ORANGEHRM_APP_ACTIVITY));
         } else {
             logger.debug("Unsupported platform: {}", BasePage.platform);
         }
@@ -48,11 +51,19 @@ public class Hook {
     }
 
     private void attachScreenshot(String fileName, Scenario scenario) {
-        Float dpr = new BasePage(remoteWebDriver.get()).getDeviceDPR();
 
-        Screenshot screenshot = new AShot()
-                .shootingStrategy(ShootingStrategies.viewportPasting(ShootingStrategies.scaling(dpr), 500))
-                .takeScreenshot(remoteWebDriver.get());
+        Screenshot screenshot;
+        if (BasePage.platformIsIOSNative || BasePage.platformIsAndroidNative) {
+            screenshot = new AShot()
+                    .shootingStrategy(ShootingStrategies.viewportPasting(500))
+                    .takeScreenshot(remoteWebDriver.get());
+        } else {
+            Float dpr = new BasePage(remoteWebDriver.get()).getDeviceDPR();
+
+            screenshot = new AShot()
+                    .shootingStrategy(ShootingStrategies.viewportPasting(ShootingStrategies.scaling(dpr), 500))
+                    .takeScreenshot(remoteWebDriver.get());
+        }
 
         BufferedImage image = screenshot.getImage();
         ByteArrayOutputStream outputStream = new ByteArrayOutputStream();

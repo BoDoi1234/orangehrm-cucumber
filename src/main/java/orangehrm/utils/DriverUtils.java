@@ -163,12 +163,31 @@ public class DriverUtils {
         }
     }
 
+    public WebDriver initAndroidNativeApp(String deviceName, String deviceUdid, String platformVersion, String appPackage, String appActivity) {
+        Capabilities options = new BaseOptions()
+                .amend("platformName", "Android")
+                .amend("appium:automationName", "UiAutomator2")
+                .amend("appium:deviceName", deviceName)
+                .amend("appium:udid", deviceUdid)
+                .amend("appium:platformVersion", platformVersion)
+                .amend("appium:appPackage", appPackage)
+                .amend("appium:appActivity", appActivity)
+                .amend("appium:noReset", false)
+                .amend("appium:fullReset", false)
+                .amend("appium:newCommandTimeout", 600)
+                .amend("appium:nativeWebScreenshot", true);
+
+        try {
+            return new AndroidDriver(new URL("http://127.0.0.1:4723"), options);
+        } catch (MalformedURLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
     public void quitBrowser(WebDriver driver) {
         if (driver != null) {
             logger.info("End Session: {}\n", driver.getWindowHandle());
             driver.quit();
         }
     }
-
-
 }

@@ -1,6 +1,7 @@
 package orangehrm.pages.authentication;
 
-import orangehrm.locators.LoginPageLocators;
+import orangehrm.locators.LocatorRegistry;
+import orangehrm.locators.login.LoginPageLocators;
 import orangehrm.pages.BasePage;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -11,12 +12,13 @@ import java.util.Map;
 
 public class LoginPage extends BasePage {
     private final Logger logger = LogManager.getLogger(LoginPage.class);
-    private final Map<String, By> textFieldLocator = LoginPageLocators.textFieldLocatorMap;
-    private final Map<String, By> buttonLocator = LoginPageLocators.buttonLocatorMap;
-    private final Map<String, By> formLocator = LoginPageLocators.formLocatorMap;
+    private final LoginPageLocators loginPageLocators = LocatorRegistry.getLoginPageLocators();
+    private final Map<String, By> textFieldLocator = loginPageLocators.getTextFieldLocatorMap();
+    private final Map<String, By> buttonLocator = loginPageLocators.getButtonLocatorMap();
+    private final Map<String, By> formLocator = loginPageLocators.getFormLocatorMap();
     private final By loginButton = buttonLocator.get("login button");
-    private final By loginForm = textFieldLocator.get("login form");
     private final By loginErrorContent = formLocator.get("login error content");
+    private final By loginForm = textFieldLocator.get("login form");
 
     public LoginPage(WebDriver driver) {
         super(driver);
